@@ -7,6 +7,9 @@ from powerplanet.loader import ENERGY_SOURCES
 from powerplanet.analysis import predict_co2
 
 SHARE_COLUMNS = [f"{source}_share" for source in ENERGY_SOURCES]
+SOURCE_LABELS = {
+    f"{source}_share": source.replace("_", " ").capitalize() for source in ENERGY_SOURCES
+}
 
 CATEGORY_COLORS = {
     "Absolute decoupling": "#2ca02c",
@@ -46,9 +49,9 @@ def plot_energy_mix(df: pd.DataFrame, country: str) -> go.Figure:
     Returns:
     go.Figure: The Plotly figure representing the energy mix.
     """
-    data = df[df['country'] == country]
+    data = df[df['country'] == country].dropna(subset=SHARE_COLUMNS)
     long = data.melt(id_vars=['year'], value_vars=SHARE_COLUMNS, var_name='source', value_name='share')
-    long["source"] = long["source"].str.removesuffix("_share").str.replace("_", " ").str.capitalize()
+    long["source"] = long["source"].map(SOURCE_LABELS)
     fig = px.area(long, x='year', y='share', color='source', labels={'share': 'Energy Share (%)', 'year': 'Year'})
     return apply_style(fig)
 
