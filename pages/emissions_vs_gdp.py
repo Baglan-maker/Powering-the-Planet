@@ -10,6 +10,7 @@ from powerplanet.plots import plot_emissions_vs_gdp
 FIRST_YEAR = 1990
 LAST_YEAR = 2022
 OUTLIER_COUNT = 5
+FINDINGS_COUNT = 3
 OUTLIER_COLUMNS = {
     "country": "Country",
     "gdp_per_capita": "GDP per capita (USD)",
@@ -68,3 +69,25 @@ dirtier.dataframe(
     outliers.tail(OUTLIER_COUNT)[list(OUTLIER_COLUMNS)].iloc[::-1].rename(columns=OUTLIER_COLUMNS).round(2),
     hide_index=True,
 )
+
+cleanest = ", ".join(outliers["country"].head(FINDINGS_COUNT))
+dirtiest = ", ".join(outliers["country"].tail(FINDINGS_COUNT).iloc[::-1])
+findings = [
+    (
+        f"In {year}, income explains **{regression.rvalue ** 2:.0%}** of the differences "
+        f"in CO2 per person between countries."
+    )
+]
+if year != FIRST_YEAR:
+    baseline = fit_log_log(countries[countries["year"] == FIRST_YEAR])
+    trend = "weaker" if regression.slope < baseline.slope else "stronger"
+    findings.append(
+        f"The slope changed from **{baseline.slope:.2f}** in {FIRST_YEAR} to "
+        f"**{regression.slope:.2f}** in {year}: the link between income and CO2 is {trend} "
+        f"than in {FIRST_YEAR}."
+    )
+findings.append(
+    f"Cleanest for their income: **{cleanest}**. Dirtiest for their income: **{dirtiest}**."
+)
+st.subheader("Findings")
+st.markdown("\n".join(f"- {line}" for line in findings))
