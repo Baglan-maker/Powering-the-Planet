@@ -24,9 +24,26 @@ data = countries[countries["year"] == year]
 regression = fit_log_log(data)
 correlation = spearman_correlation(data)
 
+st.caption(
+    "Each dot is a country. Both axes are logarithmic: every gridline is 10 times the previous one."
+)
+
 left, middle, right = st.columns(3)
 left.metric("Slope (log-log)", f"{regression.slope:.2f}")
+left.caption(
+    f"A country 10 times richer than another emits about "
+    f"{10 ** regression.slope:.0f} times more CO2 per person."
+)
 middle.metric("R²", f"{regression.rvalue ** 2:.2f}")
+middle.caption(
+    f"Income explains {regression.rvalue ** 2:.0%} of the differences in CO2 per person."
+)
 right.metric("Spearman ρ", f"{correlation.statistic:.2f}")
+right.caption(
+    "How well the ranking by income matches the ranking by CO2 (1 = identical)."
+)
 
 st.plotly_chart(plot_emissions_vs_gdp(data, regression), theme=None)
+st.caption(
+    "Dots above the red line emit more than expected for their income, dots below emit less."
+)

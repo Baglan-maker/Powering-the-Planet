@@ -75,6 +75,8 @@ def plot_emissions_vs_gdp(df: pd.DataFrame, regression) -> go.Figure:
                         log_x=True, log_y=True, labels={"gdp_per_capita": "GDP per capita (USD)", "co2_per_capita": "CO2 per capita (tonnes)"})
     gdp = np.geomspace(df["gdp_per_capita"].min(), df["gdp_per_capita"].max(), 50)
     fig.add_scatter(x=gdp, y=predict_co2(regression, gdp), mode="lines", name="Log-Log Fit", line=dict(color="red"))
+    fig.update_xaxes(dtick=1, tickprefix="$", tickformat="~s")
+    fig.update_yaxes(dtick=1, tickformat="~g")
     return apply_style(fig)
 
 
