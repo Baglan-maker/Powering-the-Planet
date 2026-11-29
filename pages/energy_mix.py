@@ -24,13 +24,12 @@ except DataLoadError as error:
     st.stop()
 
 countries, _ = split_countries_aggregates(df)
-options = sorted(countries['country'].unique())
+with_mix = countries.dropna(subset=SHARE_COLUMNS)
+options = sorted(with_mix["country"].unique())
 country = st.selectbox("Select a country", options, index=options.index(DEFAULT_COUNTRY))
+st.caption(f"{len(options)} countries have complete energy mix data.")
 
-complete = df[df["country"] == country].dropna(subset=SHARE_COLUMNS)
-if complete.empty:
-    st.info(f"No energy mix data for {country}.")
-    st.stop()
+complete = with_mix[with_mix["country"] == country]
 
 st.plotly_chart(plot_energy_mix(df, country), theme=None)
 
