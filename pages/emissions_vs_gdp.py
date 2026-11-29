@@ -2,13 +2,21 @@
 
 import streamlit as st
 
-from powerplanet.analysis import fit_log_log, spearman_correlation
+from powerplanet.analysis import add_expected_co2, fit_log_log, spearman_correlation
 from powerplanet.datasets import get_countries
 from powerplanet.loader import DataLoadError
 from powerplanet.plots import plot_emissions_vs_gdp
 
 FIRST_YEAR = 1990
 LAST_YEAR = 2022
+OUTLIER_COUNT = 5
+OUTLIER_COLUMNS = {
+    "country": "Country",
+    "gdp_per_capita": "GDP per capita (USD)",
+    "co2_per_capita": "CO2 per capita (t)",
+    "expected_co2": "Expected CO2 (t)",
+    "times_vs_expected": "Actual / expected",
+}
 
 st.title("Emissions vs GDP")
 
@@ -46,4 +54,17 @@ right.caption(
 st.plotly_chart(plot_emissions_vs_gdp(data, regression), theme=None)
 st.caption(
     "Dots above the red line emit more than expected for their income, dots below emit less."
+)
+
+outliers = add_expected_co2(data, regression).sort_values("times_vs_expected")
+cleaner, dirtier = st.columns(2)
+cleaner.subheader("Cleaner than expected")
+cleaner.dataframe(
+    outliers.head(OUTLIER_COUNT)[list(OUTLIER_COLUMNS)].rename(columns=OUTLIER_COLUMNS).round(2),
+    hide_index=True,
+)
+dirtier.subheader("Dirtier than expected")
+dirtier.dataframe(
+    outliers.tail(OUTLIER_COUNT)[list(OUTLIER_COLUMNS)].iloc[::-1].rename(columns=OUTLIER_COLUMNS).round(2),
+    hide_index=True,
 )
