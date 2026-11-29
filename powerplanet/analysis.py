@@ -127,3 +127,28 @@ def add_decoupling_category(changes: pd.DataFrame) -> pd.DataFrame:
     changes = changes.copy()
     changes["category"] = [classify_decoupling(gdp, co2) for gdp, co2 in zip(changes["gdp_change"], changes["co2_change"])]
     return changes
+
+
+def add_expected_co2(df: pd.DataFrame, regression) -> pd.DataFrame:
+    """Add CO2 per capita expected from the log-log fit and the ratio to it.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Countries for one year, with gdp_per_capita and co2_per_capita.
+    regression : scipy.stats._stats_py.LinregressResult
+        Result of fit_log_log for the same data.
+
+    Returns
+    -------
+    pd.DataFrame
+        Rows with positive values only, plus expected_co2 and
+        times_vs_expected (actual divided by expected).
+    """
+
+    df = df.dropna(subset=[X_COLUMNS, Y_COLUMNS])
+    df = df[(df[X_COLUMNS] > 0) & (df[Y_COLUMNS] > 0)]
+    df = df.copy()
+    df["expected_co2"] = predict_co2(regression, df[X_COLUMNS])
+    df["times_vs_expected"] = df[Y_COLUMNS] / df["expected_co2"]
+    return df
