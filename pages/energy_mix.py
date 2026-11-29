@@ -1,3 +1,5 @@
+"""Page showing which energy sources a country uses over time."""
+
 import pandas as pd
 import streamlit as st
 

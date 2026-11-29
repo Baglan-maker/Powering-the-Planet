@@ -1,3 +1,5 @@
+"""Statistics: log-log regression, Spearman correlation and decoupling categories."""
+
 import numpy as np
 import pandas as pd
 from scipy.stats import linregress, spearmanr
@@ -10,13 +12,20 @@ DECOUPLING_END = 2022
 
 
 def fit_log_log(df: pd.DataFrame):
-    """
-    Fit a log-log linear regression model to the given DataFrame.
+    """Fit a straight line to log10 of CO2 per person against log10 of GDP per person.
 
-    Parameters:
-        df (pd.DataFrame): The input DataFrame containing the data.
-    
-    
+    Rows with empty or non-positive values are dropped first, because the
+    logarithm of zero does not exist.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Countries for one year, with gdp_per_capita and co2_per_capita.
+
+    Returns
+    -------
+    scipy.stats._stats_py.LinregressResult
+        Slope, intercept, rvalue and pvalue of the line.
     """
 
     data = df.dropna(subset=[X_COLUMNS, Y_COLUMNS])
@@ -127,7 +136,6 @@ def add_decoupling_category(changes: pd.DataFrame) -> pd.DataFrame:
     changes = changes.copy()
     changes["category"] = [classify_decoupling(gdp, co2) for gdp, co2 in zip(changes["gdp_change"], changes["co2_change"])]
     return changes
-
 
 def add_expected_co2(df: pd.DataFrame, regression) -> pd.DataFrame:
     """Add CO2 per capita expected from the log-log fit and the ratio to it.

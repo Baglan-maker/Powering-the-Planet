@@ -1,3 +1,5 @@
+"""Plotly figures used by the pages, all styled by apply_style."""
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -22,14 +24,17 @@ TEMPLATE = "plotly_dark"
 FONT_SIZE = 14
 
 def apply_style(fig: go.Figure) -> go.Figure:
-    """
-    Apply a consistent style to the given Plotly figure.
+    """Give a figure the common look: template, font size and no legend title.
 
-    Parameters:
-    fig (go.Figure): The Plotly figure to style.
+    Parameters
+    ----------
+    fig : go.Figure
+        Any Plotly figure.
 
-    Returns:
-    go.Figure: The styled Plotly figure.
+    Returns
+    -------
+    go.Figure
+        The same figure after styling.
     """
     fig.update_layout(
         template=TEMPLATE,
@@ -39,15 +44,21 @@ def apply_style(fig: go.Figure) -> go.Figure:
     return fig
 
 def plot_energy_mix(df: pd.DataFrame, country: str) -> go.Figure:
-    """
-    Plot the energy mix for a given country.
+    """Stacked area chart of the energy mix of one country over the years.
 
-    Parameters:
-    df (pd.DataFrame): The DataFrame containing energy data.
-    country (str): The country for which to plot the energy mix.
+    Only years where all 9 sources are known are drawn.
 
-    Returns:
-    go.Figure: The Plotly figure representing the energy mix.
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Table from add_energy_shares.
+    country : str
+        Name of the country to show.
+
+    Returns
+    -------
+    go.Figure
+        Styled Plotly figure.
     """
     data = df[df['country'] == country].dropna(subset=SHARE_COLUMNS)
     long = data.melt(id_vars=['year'], value_vars=SHARE_COLUMNS, var_name='source', value_name='share')
