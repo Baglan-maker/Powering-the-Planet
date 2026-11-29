@@ -14,6 +14,11 @@ from powerplanet.plots import plot_category_counts, plot_decoupling
 
 st.title("Decoupling")
 st.write(f"Change of GDP and CO2 between {DECOUPLING_START} and {DECOUPLING_END}.")
+st.caption(
+    "Categories use total CO2 of a country, not CO2 per person. "
+    "A country can cut CO2 per person and still raise its total if the population grows fast "
+    "(for example, Qatar)."
+)
 
 try:
     countries = get_countries()
