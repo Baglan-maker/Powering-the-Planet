@@ -1,7 +1,7 @@
 """ """ 
-from powerplanet.loader import ENERGY_SOURCES
-
 import pandas as pd
+
+from powerplanet.loader import ENERGY_SOURCES
 
 KEYS = [
     "country",

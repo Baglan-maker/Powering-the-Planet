@@ -1,8 +1,8 @@
 """Module for downloading and loading data files."""
 from pathlib import Path
 
-import requests
 import pandas as pd
+import requests
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 CO2_URL = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"

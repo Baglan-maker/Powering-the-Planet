@@ -1,10 +1,10 @@
-import plotly.graph_objects as go
-import plotly.express as px
-import pandas as pd
 import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
 
-from powerplanet.loader import ENERGY_SOURCES
 from powerplanet.analysis import predict_co2
+from powerplanet.loader import ENERGY_SOURCES
 
 SHARE_COLUMNS = [f"{source}_share" for source in ENERGY_SOURCES]
 SOURCE_LABELS = {
@@ -33,7 +33,7 @@ def apply_style(fig: go.Figure) -> go.Figure:
     """
     fig.update_layout(
         template=TEMPLATE,
-        font=dict(size=FONT_SIZE),
+        font={"size": FONT_SIZE},
         legend_title_text=None,
     )
     return fig
@@ -74,7 +74,7 @@ def plot_emissions_vs_gdp(df: pd.DataFrame, regression) -> go.Figure:
     fig = px.scatter(df, x="gdp_per_capita", y="co2_per_capita", hover_name="country",
                         log_x=True, log_y=True, labels={"gdp_per_capita": "GDP per capita (USD)", "co2_per_capita": "CO2 per capita (tonnes)"})
     gdp = np.geomspace(df["gdp_per_capita"].min(), df["gdp_per_capita"].max(), 50)
-    fig.add_scatter(x=gdp, y=predict_co2(regression, gdp), mode="lines", name="Log-Log Fit", line=dict(color="red"))
+    fig.add_scatter(x=gdp, y=predict_co2(regression, gdp), mode="lines", name="Log-Log Fit", line={"color": "red"})
     fig.update_xaxes(dtick=1, tickprefix="$", tickformat="~s")
     fig.update_yaxes(dtick=1, tickformat="~g")
     return apply_style(fig)
@@ -123,5 +123,5 @@ def plot_decoupling(result: pd.DataFrame) -> go.Figure:
                         labels={"gdp_change": "GDP change (%)", "co2_change": "CO2 change (%)"})
     fig.add_hline(y=0, line_dash="dash", line_color="gray")
     limit = data["gdp_change"].max()
-    fig.add_scatter(x=[0, limit], y=[0, limit], mode="lines", line=dict(color="gray", dash="dot"), name="CO2 = GDP")
+    fig.add_scatter(x=[0, limit], y=[0, limit], mode="lines", line={"color": "gray", "dash": "dot"}, name="CO2 = GDP")
     return apply_style(fig)
